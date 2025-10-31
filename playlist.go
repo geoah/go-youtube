@@ -229,15 +229,19 @@ type videosJSONExtractor struct {
 }
 
 func (vje videosJSONExtractor) PlaylistEntry() *PlaylistEntry {
-	ds, err := strconv.Atoi(vje.Renderer.Duration)
-	if err != nil {
-		panic("invalid video duration: " + vje.Renderer.Duration)
+	var duration time.Duration
+	if vje.Renderer.Duration != "" {
+		ds, err := strconv.Atoi(vje.Renderer.Duration)
+		if err == nil {
+			duration = time.Second * time.Duration(ds)
+		}
+		// If conversion fails, duration remains 0 (e.g., for live streams, premieres, etc.)
 	}
 	return &PlaylistEntry{
 		ID:         vje.Renderer.ID,
 		Title:      vje.Renderer.Title.String(),
 		Author:     vje.Renderer.Author.String(),
-		Duration:   time.Second * time.Duration(ds),
+		Duration:   duration,
 		Thumbnails: vje.Renderer.Thumbnail.Thumbnails,
 	}
 }
